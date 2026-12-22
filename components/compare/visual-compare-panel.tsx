@@ -1100,7 +1100,7 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
         >
           <div className="flex w-full gap-0 md:gap-1">
           <div
-            className={`${mobilePane === "a" ? "block" : "hidden"} min-w-0 flex-1 basis-0 overflow-hidden md:block`}
+            className={`${mobilePane === "a" ? "block" : "hidden"} min-w-0 flex-1 basis-0 overflow-x-auto overflow-y-hidden md:block`}
           >
             <div style={{ minWidth: paneContentWidths.a }}>
               <div className="sticky top-0 z-10 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_75%,transparent)] px-3 py-2 text-xs uppercase text-[var(--muted)]">
@@ -1185,7 +1185,7 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
             />
           </div>
           <div
-            className={`${mobilePane === "b" ? "block" : "hidden"} min-w-0 flex-1 basis-0 overflow-hidden md:block`}
+            className={`${mobilePane === "b" ? "block" : "hidden"} min-w-0 flex-1 basis-0 overflow-x-auto overflow-y-hidden md:block`}
           >
             <div style={{ minWidth: paneContentWidths.b }}>
               <div className="sticky top-0 z-10 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_75%,transparent)] px-3 py-2 text-xs uppercase text-[var(--muted)]">
