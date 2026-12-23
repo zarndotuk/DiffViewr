@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import {
   IconAdjustmentsHorizontal,
   IconArrowRight,
-  IconBrandGithub,
   IconCheck,
   IconCircleCheckFilled,
   IconCopy,
@@ -37,11 +36,6 @@ const trustPoints: TrustPoint[] = [
     title: "Template A to Target B",
     subLabel: "source-of-truth flow",
     icon: IconArrowRight
-  },
-  {
-    title: "GitHub-ready",
-    subLabel: "cleaner PR diffs",
-    icon: IconBrandGithub
   }
 ];
 
@@ -137,7 +131,7 @@ export default function Page() {
       />
       <HeroSection />
 
-      <section className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-0 py-6 min-[430px]:grid-cols-2 sm:py-8 lg:grid-cols-4 lg:px-10">
+      <section className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-0 py-6 sm:py-8 md:grid-cols-3 lg:px-10">
         {trustPoints.map((point) => {
           const PointIcon = point.icon;
           const content = (

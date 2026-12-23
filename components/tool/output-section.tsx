@@ -1,11 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IconCheck, IconCopy, IconRefresh, IconStarFilled } from "@tabler/icons-react";
 import type { CompareResult } from "@/types/diff";
-import type { ShikiLang, ShikiTokenLine } from "@/lib/shiki/getHighlighter";
-import type { SupportedFormat } from "@/lib/validateInput";
+import { renderTokens } from "@/components/code/token-spans";
+import { guessLang, tokenizeLines } from "@/lib/highlight/tokenize";
+
+const MAX_HIGHLIGHT_LINES = 50_000;
+const MAX_HIGHLIGHT_CHARS = 3_000_000;
 
 type VisualComparePanelProps = {
   result: CompareResult;
@@ -51,7 +54,6 @@ export type OutputSectionProps = {
   activeTab: "result" | "compare";
   setActiveTab: (tab: "result" | "compare") => void;
   resultText: string | null;
-  resultFormat: SupportedFormat;
   compare: CompareResult | null;
   showFeedbackPrompt?: boolean;
   rating: number;
@@ -71,7 +73,6 @@ export function OutputSection({
   activeTab,
   setActiveTab,
   resultText,
-  resultFormat,
   compare,
   showFeedbackPrompt,
   rating,
@@ -82,7 +83,6 @@ export function OutputSection({
   const isOutputVisible = Boolean(resultText || compare);
   const hasResultText = Boolean(resultText?.length);
 
-  const [tokens, setTokens] = useState<ShikiTokenLine[] | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const copyResetRef = useRef<number | undefined>(undefined);
 
@@ -95,56 +95,32 @@ export function OutputSection({
     copyResetRef.current = window.setTimeout(() => setCopyState("idle"), 2000);
   }
 
-  useEffect(() => {
-    if (activeTab !== "result" || !resultText) {
-      setTokens(null);
-      return;
-    }
-
-    let active = true;
-    const lineCount = resultText.split("\n").length;
-    if (lineCount > 3000 || resultText.length > 300_000) return;
-
-    const lang: ShikiLang =
-      resultFormat === "yaml"
-        ? "yaml"
-        : resultFormat === "env"
-          ? "dotenv"
-          : "json";
-
-    void import("@/lib/shiki/getHighlighter")
-      .then(({ shikiTokenizeLines }) =>
-        shikiTokenizeLines({ code: resultText, lang })
-      )
-      .then((lines) => {
-        if (active) setTokens(lines);
-      })
-      .catch(() => {
-        // Plain text remains available when highlighting fails.
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [activeTab, resultFormat, resultText]);
-
-  function renderTokenLine(tokens: ShikiTokenLine | undefined, fallbackText: string) {
-    if (!tokens) return <span className="json-code whitespace-pre">{fallbackText}</span>;
-    return (
-      <span className="json-code">
-        {tokens.map((t, i) => (
-          <span key={i} style={t.color ? { color: t.color } : undefined}>
-            {t.content}
-          </span>
-        ))}
-      </span>
-    );
-  }
-
   const containerStyles = {
     backgroundColor: "var(--panel)",
     color: "var(--text)"
   };
+
+  const resultLines = useMemo(() => {
+    if (activeTab !== "result" || !resultText) return null;
+    const lines = resultText.split("\n");
+    const tokens =
+      lines.length <= MAX_HIGHLIGHT_LINES && resultText.length <= MAX_HIGHLIGHT_CHARS
+        ? tokenizeLines(resultText, guessLang(resultText))
+        : null;
+
+    return lines.map((line, i) => (
+      <div key={i} className="json-editor-line">
+        <span className="json-lineno" aria-hidden="true" style={{ color: "var(--text)", opacity: "0.85" }}>
+          {i + 1}
+        </span>
+        {tokens?.[i] ? (
+          <span className="json-code">{renderTokens(tokens[i])}</span>
+        ) : (
+          <span className="json-code whitespace-pre">{line}</span>
+        )}
+      </div>
+    ));
+  }, [activeTab, resultText]);
 
   if (!isOutputVisible) return null;
 
@@ -207,14 +183,7 @@ export function OutputSection({
           </div>
               <div className="json-view overflow-x-auto border border-[var(--border)] font-mono text-[13px] leading-relaxed p-3 rounded-xl sm:text-[14px]"
                style={containerStyles}>
-             {resultText ? resultText.split('\n').map((line, i) => (
-               <div key={i} className="json-editor-line">
-                 <span className="json-lineno" aria-hidden="true" style={{ color: containerStyles.color, opacity: "0.85" }}>
-                   {i + 1}
-                 </span>
-                 {renderTokenLine(tokens?.[i], line)}
-               </div>
-             )) : (
+             {resultLines ?? (
               <span className="text-[var(--muted)]" style={{ color: containerStyles.color, opacity: "0.85" }}>
                 Aligned output appears here.
               </span>

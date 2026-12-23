@@ -34,7 +34,7 @@ const bLines: PreviewLine[] = [
     depth: 1,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;Serilog&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;Serilog&quot;</span>
         <span className="text-[var(--muted)]">{": {"}</span>
       </>
     )
@@ -45,7 +45,7 @@ const bLines: PreviewLine[] = [
     depth: 2,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;MinimumLevel&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;MinimumLevel&quot;</span>
         <span className="text-[var(--muted)]">{": {"}</span>
       </>
     )
@@ -56,7 +56,7 @@ const bLines: PreviewLine[] = [
     depth: 3,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;Default&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;Default&quot;</span>
         <span className="text-amber-200/60">: </span>
         <span className="text-amber-300">&quot;Warning&quot;</span>
         <span className="text-amber-200/60">,</span>
@@ -69,7 +69,7 @@ const bLines: PreviewLine[] = [
     depth: 3,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;System&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;System&quot;</span>
         <span className="text-emerald-200/60">: </span>
         <span className="text-emerald-300">&quot;Information&quot;</span>
         <span className="text-emerald-200/60">,</span>
@@ -82,7 +82,7 @@ const bLines: PreviewLine[] = [
     depth: 2,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;Override&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;Override&quot;</span>
         <span className="text-[var(--muted)]">{": {"}</span>
       </>
     )
@@ -93,7 +93,7 @@ const bLines: PreviewLine[] = [
     depth: 3,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;Microsoft&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;Microsoft&quot;</span>
         <span className="text-amber-200/60">: </span>
         <span className="text-amber-300">&quot;Warning&quot;</span>
       </>
@@ -112,7 +112,7 @@ const aLines: PreviewLine[] = [
     depth: 1,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;Serilog&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;Serilog&quot;</span>
         <span className="text-[var(--muted)]">{": {"}</span>
       </>
     )
@@ -123,7 +123,7 @@ const aLines: PreviewLine[] = [
     depth: 2,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;MinimumLevel&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;MinimumLevel&quot;</span>
         <span className="text-[var(--muted)]">{": {"}</span>
       </>
     )
@@ -134,7 +134,7 @@ const aLines: PreviewLine[] = [
     depth: 3,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;Default&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;Default&quot;</span>
         <span className="text-amber-200/60">: </span>
         <span className="text-amber-300">&quot;Information&quot;</span>
         <span className="text-amber-200/60">,</span>
@@ -153,7 +153,7 @@ const aLines: PreviewLine[] = [
     depth: 2,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;Override&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;Override&quot;</span>
         <span className="text-[var(--muted)]">{": {"}</span>
       </>
     )
@@ -164,7 +164,7 @@ const aLines: PreviewLine[] = [
     depth: 3,
     content: (
       <>
-        <span className="text-[#6b8cba]">&quot;Microsoft&quot;</span>
+        <span className="text-[var(--syntax-key)]">&quot;Microsoft&quot;</span>
         <span className="text-amber-200/60">: </span>
         <span className="text-amber-300">&quot;Information&quot;</span>
       </>
