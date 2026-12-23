@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { IconArrowRight, IconPlayerPlay } from "@tabler/icons-react";
 import { DiffPreviewCard } from "@/components/landing/diff-preview-card";
 
 export function HeroSection() {
@@ -31,7 +32,7 @@ export function HeroSection() {
       <div className="relative z-10 mx-auto grid w-full max-w-6xl min-w-0 grid-cols-1 items-center gap-6 px-4 pb-6 pt-6 sm:gap-10 sm:px-6 sm:pb-12 sm:pt-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:px-10 lg:pt-16">
         <div className="flex min-w-0 max-w-[500px] flex-col gap-4 sm:gap-5">
           <div className="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1.5 font-mono text-[10px] leading-4 text-cyan-400 min-[390px]:text-[11px] sm:text-[12px]">
-            <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-cyan-400" />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400 motion-safe:animate-pulse" aria-hidden="true" />
             <span className="truncate">Built for config reviews, not generic JSON diff</span>
           </div>
 
@@ -48,29 +49,22 @@ export function HeroSection() {
           <div className="flex flex-col items-stretch gap-3 min-[390px]:flex-row min-[390px]:items-center">
             <Link
               href="/tool"
-              className="cyberpunk-button cta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 font-sans text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] active:translate-y-px min-[390px]:w-auto"
+              className="cyberpunk-button cta group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 font-sans text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] active:translate-y-px min-[390px]:w-auto"
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M3 8h10M9 4l4 4-4 4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
               Open Tool
+              <IconArrowRight size={16} stroke={2} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
             <Link
               href="/tool?sample=1"
-              className="cyberpunk-button inline-flex min-h-12 w-full items-center justify-center rounded-lg px-5 py-3 font-sans text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] active:translate-y-px min-[390px]:w-auto"
+              className="cyberpunk-button inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 font-sans text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] active:translate-y-px min-[390px]:w-auto"
             >
+              <IconPlayerPlay size={15} stroke={1.75} className="text-cyan-400" aria-hidden="true" />
               View live demo
             </Link>
           </div>
 
           <p className="hidden items-center gap-2 font-mono text-[13px] text-[var(--muted)] sm:flex">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-cyan-400 opacity-50" />
+            <span className="h-2 w-2 shrink-0 rounded-full bg-cyan-400 opacity-50" aria-hidden="true" />
             No sign-up. No server. Runs entirely in your browser.
           </p>
         </div>

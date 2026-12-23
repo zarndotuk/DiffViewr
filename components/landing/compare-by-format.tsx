@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconArrowRight } from "@tabler/icons-react";
 import { formatLandingOrder, formatLandingPages } from "@/lib/formatLandingContent";
 
 export function CompareByFormat() {
@@ -24,7 +25,7 @@ export function CompareByFormat() {
               <Link
                 key={page.route}
                 href={page.route}
-                className="group flex min-h-40 flex-col justify-between rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_72%,transparent)] p-4 text-left transition hover:border-cyan-400/45 hover:bg-[color-mix(in_srgb,var(--panel)_86%,transparent)]"
+                className="group flex min-h-40 flex-col justify-between rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_72%,transparent)] p-5 text-left transition hover:border-cyan-400/45 hover:bg-[color-mix(in_srgb,var(--panel)_86%,transparent)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
               >
                 <span>
                   <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-cyan-400">
@@ -37,9 +38,9 @@ export function CompareByFormat() {
                     {page.description}
                   </span>
                 </span>
-                <span className="mt-5 inline-flex items-center gap-2 font-mono text-[12px] text-cyan-400">
+                <span className="mt-5 inline-flex items-center gap-2 font-mono text-[12px] text-cyan-400 transition-colors group-hover:text-cyan-300">
                   Try it now
-                  <i className="ti ti-arrow-right text-[14px] transition group-hover:translate-x-0.5" aria-hidden="true" />
+                  <IconArrowRight size={14} stroke={2} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
               </Link>
             );

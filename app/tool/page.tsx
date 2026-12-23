@@ -3,12 +3,14 @@
 import dynamic from "next/dynamic";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
+import { IconAdjustmentsHorizontal, IconArrowRight, IconArrowsSort, IconCheck } from "@tabler/icons-react";
 import type { CompareResult } from "@/types/diff";
 import {
   DuplicateKeysModal,
   type DuplicateIssueGroup
 } from "@/components/tool/duplicate-keys-modal";
 import { JsonInputGrid } from "@/components/tool/json-input-grid";
+import { StartAgainDialog } from "@/components/tool/start-again-dialog";
 import type { OutputSectionProps } from "@/components/tool/output-section";
 import type { SupportedFormat, ValidationResult } from "@/lib/validateInput";
 import { useReorderArrays } from "@/hooks/use-reorder-arrays";
@@ -321,12 +323,14 @@ export default function Page() {
 
   async function copyResult() {
     clearMessages();
-    if (!result?.resultText) return;
+    if (!result?.resultText) return false;
     try {
       await navigator.clipboard.writeText(result.resultText);
       setStatus("Copied result to clipboard.");
+      return true;
     } catch {
       setError("Clipboard copy failed. Your browser may block clipboard access.");
+      return false;
     }
   }
 
@@ -581,7 +585,7 @@ const buttonPrimary =
           <div className="modal-card-in w-full max-w-[440px] rounded-xl border border-[color-mix(in_srgb,var(--accent)_32%,var(--border))] bg-[var(--panel)] p-5 shadow-[0_24px_70px_rgba(0,8,13,0.52)] sm:p-6">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-400/10 text-cyan-300">
-                <i className="ti ti-adjustments-horizontal text-[19px]" aria-hidden="true" />
+                <IconAdjustmentsHorizontal size={19} stroke={1.75} aria-hidden="true" />
               </div>
               <div>
                 <h2 id="compare-progress-title" className="font-sans text-[17px] font-medium text-[var(--text)]">
@@ -600,7 +604,7 @@ const buttonPrimary =
                   <div className="h-2 w-full rounded-sm bg-slate-800 motion-safe:animate-pulse" />
                   <div className="h-2 w-2/3 rounded-sm bg-slate-800 motion-safe:animate-pulse" />
                 </div>
-                <i className="ti ti-arrow-right text-[16px] text-cyan-400" aria-hidden="true" />
+                <IconArrowRight size={16} stroke={2} className="text-cyan-400" aria-hidden="true" />
                 <div className="space-y-2">
                   <div className="h-2 w-2/3 rounded-sm bg-cyan-400/25 motion-safe:animate-pulse" />
                   <div className="h-2 w-full rounded-sm bg-slate-800 motion-safe:animate-pulse" />
@@ -713,10 +717,13 @@ const buttonPrimary =
                   onClick={() => void sortAndCompare({ reorderArrays })}
                   type="button"
                   disabled={Boolean(!bothHaveContent || isProcessing)}
-                  aria-label="Align and compare the two JSON configurations"
+                  aria-label="Align and compare the two configurations"
                 >
-                  {bothHaveContent && <span aria-hidden="true" className="text-cyan-300">✓</span>}
-                  <span aria-hidden="true">⇅</span>
+                  {bothHaveContent ? (
+                    <IconCheck size={16} stroke={2.25} aria-hidden="true" />
+                  ) : (
+                    <IconArrowsSort size={16} stroke={1.75} aria-hidden="true" />
+                  )}
                   {isProcessing ? "Comparing..." : "Compare configs"}
                 </button>
                 <div className="w-32 hidden sm:block" />
@@ -726,7 +733,7 @@ const buttonPrimary =
                 <div
                   role="alert"
                   aria-live="assertive"
-                  className="mt-2 rounded-xl border border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] p-2 text-[14px]"
+                  className="mt-2 rounded-xl border border-[color-mix(in_srgb,var(--danger)_45%,transparent)] bg-[color-mix(in_srgb,var(--danger)_12%,transparent)] px-3 py-2 text-[14px]"
                 >
                   {error}
                 </div>
@@ -735,7 +742,7 @@ const buttonPrimary =
                 <div
                   role="status"
                   aria-live="polite"
-                  className="mt-2 rounded-xl border border-[color-mix(in_srgb,var(--ok)_45%,transparent)] bg-[color-mix(in_srgb,var(--ok)_12%,transparent)] p-2 text-[14px]"
+                  className="mt-2 rounded-xl border border-[color-mix(in_srgb,var(--ok)_45%,transparent)] bg-[color-mix(in_srgb,var(--ok)_12%,transparent)] px-3 py-2 text-[14px]"
                 >
                   {status}
                 </div>
@@ -797,37 +804,7 @@ const buttonPrimary =
       ) : null}
 
       {showStartAgainConfirm ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 px-3 py-4 backdrop-blur-sm sm:items-center sm:px-6">
-          <section
-            className="w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-[0_24px_80px_rgba(0,0,0,0.5)] sm:p-5"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="start-again-title"
-          >
-            <h2 id="start-again-title" className="text-lg font-semibold tracking-tight text-[var(--text)]">
-              Start a new comparison?
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              This clears both editors and the current comparison result.
-            </p>
-            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--panel)]"
-                onClick={() => setShowStartAgainConfirm(false)}
-              >
-                Stay here
-              </button>
-              <button
-                type="button"
-                className="inline-flex min-h-10 items-center justify-center rounded-lg bg-cyan-400 px-4 py-2 text-sm font-semibold text-[#0c0e11] transition-transform active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00d4aa] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--panel)]"
-                onClick={startAgain}
-              >
-                Start new comparison
-              </button>
-            </div>
-          </section>
-        </div>
+        <StartAgainDialog onConfirm={startAgain} onClose={() => setShowStartAgainConfirm(false)} />
       ) : null}
 
         </main>

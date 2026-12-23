@@ -1,12 +1,24 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import {
+  IconAdjustmentsHorizontal,
+  IconArrowRight,
+  IconBrandGithub,
+  IconCheck,
+  IconCircleCheckFilled,
+  IconCopy,
+  IconFileCode,
+  IconFilterCode,
+  IconShieldLock,
+  type Icon
+} from "@tabler/icons-react";
 import { HeroSection } from "@/components/landing/hero-section";
 import { CompareByFormat } from "@/components/landing/compare-by-format";
 
 type TrustPoint = {
   title: string;
   subLabel: string;
-  icon: string;
+  icon: Icon;
   href?: string;
 };
 
@@ -14,22 +26,22 @@ const trustPoints: TrustPoint[] = [
   {
     title: "100% client-side",
     subLabel: "no signup, no upload",
-    icon: "ti-shield-lock"
+    icon: IconShieldLock
   },
   {
     title: "JSON / YAML / .ENV",
     subLabel: "format-aware compare",
-    icon: "ti-file-code"
+    icon: IconFileCode
   },
   {
     title: "Template A to Target B",
     subLabel: "source-of-truth flow",
-    icon: "ti-arrow-right"
+    icon: IconArrowRight
   },
   {
     title: "GitHub-ready",
     subLabel: "cleaner PR diffs",
-    icon: "ti-brand-github"
+    icon: IconBrandGithub
   }
 ];
 
@@ -126,34 +138,38 @@ export default function Page() {
       <HeroSection />
 
       <section className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-3 px-0 py-6 min-[430px]:grid-cols-2 sm:py-8 lg:grid-cols-4 lg:px-10">
-        {trustPoints.map((point) => (
-          point.href ? (
+        {trustPoints.map((point) => {
+          const PointIcon = point.icon;
+          const content = (
+            <>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-cyan-400/20 bg-cyan-400/[0.07] text-cyan-400">
+                <PointIcon size={17} stroke={1.75} aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-bold leading-5 text-[var(--text)]">{point.title}</span>
+                <span className="block leading-5 text-[var(--muted)]">{point.subLabel}</span>
+              </span>
+            </>
+          );
+          const className =
+            "flex items-center gap-3 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_78%,transparent)] px-4 py-3 text-left font-mono text-[12px] text-[var(--muted)]";
+
+          return point.href ? (
             <a
               key={point.title}
               href={point.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start gap-3 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_78%,transparent)] px-4 py-3 text-left font-mono text-[12px] text-[var(--muted)] transition hover:border-cyan-400/40 hover:text-[var(--text)]"
+              className={`${className} transition hover:border-cyan-400/40 hover:text-[var(--text)]`}
             >
-              <i className={`ti ${point.icon} mt-0.5 text-[18px] text-cyan-400`} aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block font-bold leading-5 text-[var(--text)]">{point.title}</span>
-                <span className="block leading-5 text-[var(--muted)]">{point.subLabel}</span>
-              </span>
+              {content}
             </a>
           ) : (
-            <div
-              key={point.title}
-              className="flex items-start gap-3 rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_78%,transparent)] px-4 py-3 text-left font-mono text-[12px] text-[var(--muted)]"
-            >
-              <i className={`ti ${point.icon} mt-0.5 text-[18px] text-cyan-400`} aria-hidden="true" />
-              <span className="min-w-0">
-                <span className="block font-bold leading-5 text-[var(--text)]">{point.title}</span>
-                <span className="block leading-5 text-[var(--muted)]">{point.subLabel}</span>
-              </span>
+            <div key={point.title} className={className}>
+              {content}
             </div>
-          )
-        ))}
+          );
+        })}
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-0 pb-8 lg:px-10">
@@ -161,7 +177,7 @@ export default function Page() {
           <div className="flex flex-col gap-4 border-b border-[var(--border)] px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-7">
             <div>
               <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-cyan-400">
-                <i className="ti ti-filter-code" aria-hidden="true" />
+                <IconFilterCode size={14} stroke={1.75} aria-hidden="true" />
                 Signal extraction
               </div>
               <h2 className="mt-2 font-sans text-[clamp(1.4rem,3vw,2rem)] font-normal leading-tight tracking-tight text-[var(--text)]">
@@ -210,9 +226,9 @@ export default function Page() {
             <div className="relative flex min-h-24 items-center justify-center border-y border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_52%,transparent)] lg:min-h-0 lg:border-x lg:border-y-0">
               <div className="absolute left-6 right-6 top-1/2 h-px bg-[var(--border)] lg:bottom-7 lg:left-1/2 lg:right-auto lg:top-7 lg:h-auto lg:w-px" />
               <div className="relative flex items-center gap-3 rounded-full border border-cyan-400/30 bg-[var(--bg)] px-4 py-2 font-mono text-[11px] text-cyan-400 shadow-[0_0_28px_rgba(34,211,238,0.12)] lg:flex-col lg:gap-1.5 lg:px-3">
-                <i className="ti ti-adjustments-horizontal text-[17px]" aria-hidden="true" />
+                <IconAdjustmentsHorizontal size={17} stroke={1.75} aria-hidden="true" />
                 <span>normalize</span>
-                <i className="ti ti-arrow-right text-[14px] lg:rotate-90" aria-hidden="true" />
+                <IconArrowRight size={14} stroke={2} className="lg:rotate-90" aria-hidden="true" />
               </div>
             </div>
 
@@ -220,7 +236,7 @@ export default function Page() {
               <div className="mb-6 flex items-center justify-between gap-4 font-mono text-[11px]">
                 <span className="uppercase tracking-[0.12em] text-[var(--ok)]">DiffViewr result</span>
                 <span className="flex items-center gap-1.5 text-[var(--ok)]">
-                  <i className="ti ti-circle-check-filled" aria-hidden="true" />
+                  <IconCircleCheckFilled size={14} aria-hidden="true" />
                   review ready
                 </span>
               </div>
@@ -242,7 +258,7 @@ export default function Page() {
                     key={detail}
                     className="flex items-center gap-3 border-l border-[color-mix(in_srgb,var(--ok)_42%,transparent)] bg-[color-mix(in_srgb,var(--ok)_7%,transparent)] px-3 py-2 font-mono text-[11px] text-[var(--text)]"
                   >
-                    <i className="ti ti-check text-[13px] text-[var(--ok)]" aria-hidden="true" />
+                    <IconCheck size={13} stroke={2.25} className="shrink-0 text-[var(--ok)]" aria-hidden="true" />
                     <span>{detail}</span>
                   </div>
                 ))}
@@ -253,10 +269,10 @@ export default function Page() {
           <div className="flex justify-center border-t border-[var(--border)] px-5 py-4">
             <Link
               href="/tool?sample=1"
-              className="inline-flex min-h-11 items-center justify-center gap-2 font-mono text-[12px] text-cyan-400 transition hover:text-cyan-300"
+              className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-2 font-mono text-[12px] text-cyan-400 transition hover:text-cyan-300"
             >
               See this example in the tool
-              <i className="ti ti-arrow-right text-[14px]" aria-hidden="true" />
+              <IconArrowRight size={14} stroke={2} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -281,14 +297,14 @@ export default function Page() {
         </div>
 
         <div className="grid auto-rows-[minmax(210px,auto)] gap-4 lg:grid-cols-4">
-          <article className="feature-stage-card group flex flex-col gap-4 self-start overflow-hidden rounded-lg border border-[var(--border)] p-4 text-white transition duration-300 hover:border-cyan-400/40 lg:col-span-2">
+          <article className="feature-stage-card group overflow-hidden rounded-lg border border-[var(--border)] p-5 text-white transition duration-300 hover:border-cyan-400/40 lg:col-span-2">
             <h3 className="font-sans text-[15px] font-medium leading-snug tracking-[-0.01em] text-white">
               Template-aligned comparison
             </h3>
-            <p className="max-w-xl font-sans text-[14px] font-normal leading-relaxed tracking-normal text-slate-300">
+            <p className="mt-2 max-w-xl font-sans text-[14px] font-normal leading-relaxed tracking-normal text-slate-300">
               Reorder Target B against Template A first, then review the differences that still matter.
             </p>
-            <div className="mt-4 grid gap-3 rounded-lg border border-cyan-400/20 bg-black/35 p-3 font-mono text-[10px] leading-5 text-slate-100 sm:grid-cols-[1fr_auto_1fr]">
+            <div className="mt-4 grid gap-3 rounded-lg border border-cyan-400/20 bg-black/35 p-3 font-mono text-[11px] leading-5 text-slate-100 sm:grid-cols-[1fr_auto_1fr]">
                 <div className="rounded border border-white/10 bg-[#0b1620] p-3">
                   <div className="mb-2 text-[10px] uppercase tracking-[1.4px] text-cyan-300">template.yml</div>
                   <div className="text-slate-400">logging:</div>
@@ -297,7 +313,10 @@ export default function Page() {
                   <div className="text-slate-400">system:</div>
                   <div className="pl-3 text-white">region: eu</div>
                 </div>
-                <div className="flex items-center justify-center text-[18px] text-cyan-300">to</div>
+                <div className="flex items-center justify-center text-cyan-300">
+                  <IconArrowRight size={18} stroke={1.75} className="rotate-90 sm:rotate-0" aria-hidden="true" />
+                  <span className="sr-only">aligned to</span>
+                </div>
                 <div className="rounded border border-cyan-400/25 bg-[#0d1b24] p-3">
                   <div className="mb-2 text-[10px] uppercase tracking-[1.4px] text-cyan-300">target reordered</div>
                   <div className="text-slate-400">logging:</div>
@@ -354,11 +373,14 @@ export default function Page() {
               Generate a clean result that is easier to review, commit, and share.
             </p>
             <div className="mt-5 rounded-lg border border-white/10 bg-black/35 p-3">
-              <div className="mb-3 h-2 w-20 rounded-full bg-slate-700" />
-              <div className="mb-2 h-2 w-full rounded-full bg-slate-800" />
-              <div className="h-2 w-2/3 rounded-full bg-slate-800" />
+              <div className="font-mono text-[11px] leading-5" aria-hidden="true">
+                <div className="text-slate-500"># aligned to template.yml</div>
+                <div className="text-slate-400">logging:</div>
+                <div className="pl-3 text-slate-200">level: debug</div>
+                <div className="pl-3 text-slate-200">path: /var/log</div>
+              </div>
               <div className="mt-4 inline-flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 font-mono text-[11px] font-medium text-slate-200">
-                <i className="ti ti-copy text-[14px] text-cyan-300" aria-hidden="true" />
+                <IconCopy size={14} stroke={1.75} className="text-cyan-300" aria-hidden="true" />
                 Copy Config
               </div>
             </div>
@@ -380,7 +402,7 @@ export default function Page() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {useCases.map((item) => (
-                <div key={item.label} className="border border-[var(--border)] px-4 py-4 font-sans text-[15px] font-normal leading-relaxed tracking-normal text-[var(--muted)]">
+                <div key={item.label} className="rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_45%,transparent)] px-4 py-4 transition-colors hover:border-cyan-400/30 hover:text-[var(--text)] font-sans text-[15px] font-normal leading-relaxed tracking-normal text-[var(--muted)]">
                   <div className="mb-1 font-mono text-[10px] uppercase tracking-[1.4px] text-cyan-400">
                     {item.label}
                   </div>
@@ -395,18 +417,10 @@ export default function Page() {
             </p>
             <Link
               href="/tool/"
-              className="cyberpunk-button cta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-6 py-3 font-sans text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] active:translate-y-px sm:w-auto"
+              className="cyberpunk-button cta group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-6 py-3 font-sans text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] active:translate-y-px sm:w-auto"
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M3 8h10M9 4l4 4-4 4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
               Open Tool
+              <IconArrowRight size={16} stroke={2} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
