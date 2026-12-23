@@ -43,6 +43,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Reserve the scrollbar's space so content changes (e.g. results rendering) don't shift centred UI like modals. */
+  scrollbar-gutter: stable;
 }
 
 :root {
@@ -830,6 +832,35 @@ input {
   }
 }
 
+/* "Review the change" band: noisy git diff (amber) washes into the clean DiffViewr result (green). */
+.signal-band {
+  isolation: isolate;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--danger) 10%, transparent) 0%,
+      color-mix(in srgb, var(--danger) 4%, transparent) 38%,
+      color-mix(in srgb, var(--ok) 4%, transparent) 62%,
+      color-mix(in srgb, var(--ok) 11%, transparent) 100%
+    ),
+    color-mix(in srgb, var(--panel) 70%, var(--bg));
+}
+
+@media (min-width: 1024px) {
+  .signal-band {
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--danger) 11%, transparent) 0%,
+        color-mix(in srgb, var(--danger) 4%, transparent) 36%,
+        transparent 50%,
+        color-mix(in srgb, var(--ok) 4%, transparent) 64%,
+        color-mix(in srgb, var(--ok) 12%, transparent) 100%
+      ),
+      color-mix(in srgb, var(--panel) 70%, var(--bg));
+  }
+}
+
 .feature-stage {
   isolation: isolate;
   background:
@@ -879,6 +910,12 @@ input {
   overscroll-behavior: contain;
 }
 
+/* The dialog box itself can receive focus (e.g. while its only button is disabled); its controls keep their own rings. */
+.app-dialog:focus,
+.app-dialog:focus-visible {
+  outline: none;
+}
+
 .app-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
@@ -904,6 +941,19 @@ input {
   }
 }
 
+.summary-fade-in {
+  animation: summaryFadeIn 220ms ease-out both;
+}
+
+@keyframes summaryFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .modal-overlay-in {
   animation: modalOverlayIn 160ms ease-out both;
 }
@@ -919,6 +969,7 @@ input {
 
   .modal-overlay-in,
   .modal-card-in,
+  .summary-fade-in,
   .app-dialog[open],
   .app-dialog[open]::backdrop {
     animation: none;
