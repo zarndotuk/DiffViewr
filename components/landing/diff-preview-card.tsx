@@ -180,7 +180,7 @@ const paired = aLines.map((a, idx) => ({ a, b: bLines[idx] }));
 export function DiffPreviewCard() {
   return (
     <div
-      className="overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--accent)_28%,var(--border))] bg-[var(--panel)] shadow-[0_28px_80px_rgba(0,8,13,0.48)]"
+      className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] shadow-[0_28px_80px_rgba(0,8,13,0.48)]"
       role="img"
       aria-label="DiffViewr showing a minimal side-by-side JSON comparison preview"
     >

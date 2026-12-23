@@ -196,7 +196,7 @@ export function OutputSection({
             <>
               <VisualComparePanel result={compare} />
               {showFeedbackPrompt ? (
-                <div className="mt-6 flex flex-col gap-3 rounded-xl border border-[color-mix(in_srgb,var(--accent)_28%,var(--border))] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-6 flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <div className="font-sans text-[14px] font-medium text-[var(--text)]">
                       How was the visual compare?

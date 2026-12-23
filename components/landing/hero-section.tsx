@@ -70,7 +70,7 @@ export function HeroSection() {
         </div>
 
         <div
-          className="w-full overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--accent)_28%,var(--border))] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] shadow-[0_20px_55px_rgba(0,8,13,0.36)] sm:hidden"
+          className="w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] shadow-[0_20px_55px_rgba(0,8,13,0.36)] sm:hidden"
           role="img"
           aria-label="DiffViewr workflow: paste Template A, paste Target B, then review only the real changes"
         >
