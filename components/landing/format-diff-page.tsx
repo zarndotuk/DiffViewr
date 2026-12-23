@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconArrowRight, IconChevronDown } from "@tabler/icons-react";
 import {
   formatLandingOrder,
   formatLandingPages,
@@ -88,7 +89,7 @@ export function FormatDiffPage({ page }: FormatDiffPageProps) {
         <div className="relative z-10 mx-auto grid w-full max-w-6xl min-w-0 grid-cols-1 items-center gap-6 px-4 pb-8 pt-6 sm:gap-10 sm:px-6 sm:pb-12 sm:pt-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:px-10 lg:pt-16">
           <div className="flex min-w-0 max-w-[520px] flex-col gap-4 sm:gap-5">
             <div className="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1.5 font-mono text-[10px] leading-4 text-cyan-400 min-[390px]:text-[11px] sm:text-[12px]">
-              <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-cyan-400" />
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400 motion-safe:animate-pulse" aria-hidden="true" />
               <span className="truncate">{page.eyebrow} for config reviews</span>
             </div>
 
@@ -99,18 +100,18 @@ export function FormatDiffPage({ page }: FormatDiffPageProps) {
             </h1>
 
             <div className="max-w-[460px] space-y-3 font-sans text-[15px] leading-relaxed text-[var(--muted)] sm:text-[17px]">
-            {page.intro.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
+              {page.intro.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
 
             <div className="flex flex-col items-stretch gap-3 min-[390px]:flex-row min-[390px]:items-center">
               <Link
                 href={`/tool/?sample=${page.key}`}
-                className="cyberpunk-button cta inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 font-sans text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] active:translate-y-px min-[390px]:w-auto"
+                className="cyberpunk-button cta group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg px-5 py-3 font-sans text-[15px] font-medium focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] active:translate-y-px min-[390px]:w-auto"
               >
                 {page.sampleCtaLabel}
-                <i className="ti ti-arrow-right text-[15px]" aria-hidden="true" />
+                <IconArrowRight size={15} stroke={2} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
               <Link
                 href="/tool/"
@@ -121,7 +122,7 @@ export function FormatDiffPage({ page }: FormatDiffPageProps) {
             </div>
 
             <p className="hidden items-center gap-2 font-mono text-[13px] text-[var(--muted)] sm:flex">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-cyan-400 opacity-50" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-cyan-400 opacity-50" aria-hidden="true" />
               Client-side compare. No upload. Duplicate keys blocked before review.
             </p>
           </div>
@@ -194,15 +195,15 @@ export function FormatDiffPage({ page }: FormatDiffPageProps) {
             {page.faqs.map((faq) => (
               <details
                 key={faq.question}
-                className="group rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_68%,transparent)] p-4"
+                className="group rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_68%,transparent)] transition-colors open:border-cyan-400/30 hover:border-cyan-400/30"
               >
-                <summary className="cursor-pointer list-none font-sans text-[15px] font-medium text-[var(--text)]">
+                <summary className="cursor-pointer list-none rounded-lg p-4 font-sans text-[15px] font-medium text-[var(--text)] [&::-webkit-details-marker]:hidden">
                   <span className="inline-flex w-full items-center justify-between gap-4">
                     {faq.question}
-                    <i className="ti ti-chevron-down shrink-0 text-[16px] text-cyan-400 transition group-open:rotate-180" aria-hidden="true" />
+                    <IconChevronDown size={16} stroke={2} className="shrink-0 text-cyan-400 transition-transform group-open:rotate-180" aria-hidden="true" />
                   </span>
                 </summary>
-                <p className="mt-3 font-sans text-[14px] leading-6 text-[var(--muted)]">
+                <p className="-mt-1 px-4 pb-4 font-sans text-[14px] leading-6 text-[var(--muted)]">
                   {faq.answer}
                 </p>
               </details>
@@ -221,11 +222,18 @@ export function FormatDiffPage({ page }: FormatDiffPageProps) {
               <Link
                 key={related.route}
                 href={related.route}
-                className="rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_68%,transparent)] p-4 transition hover:border-cyan-400/45"
+                className="group flex flex-col rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_68%,transparent)] p-5 transition hover:border-cyan-400/45 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
               >
-                <span className="font-sans text-[17px] text-[var(--text)]">{related.title}</span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-cyan-400">
+                  {related.formatLabel}
+                </span>
+                <span className="mt-2 font-sans text-[17px] text-[var(--text)]">{related.title}</span>
                 <span className="mt-2 block font-sans text-[14px] leading-6 text-[var(--muted)]">
                   {related.description}
+                </span>
+                <span className="mt-4 inline-flex items-center gap-2 font-mono text-[12px] text-cyan-400 transition-colors group-hover:text-cyan-300">
+                  Open {related.formatLabel} diff
+                  <IconArrowRight size={14} stroke={2} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
               </Link>
             ))}

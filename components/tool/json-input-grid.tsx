@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import { IconAlertTriangle, IconChevronRight, IconCircleCheck } from "@tabler/icons-react";
 import { FormatBadge } from "@/components/tool/format-badge";
 import { useFormatDetection } from "@/hooks/use-format-detection";
 import type { ValidationResult } from "@/lib/validateInput";
@@ -37,6 +38,7 @@ type ConfigInputPanelProps = {
   label: string;
   collapsedLabel: string;
   subLabel: string;
+  placeholder: string;
   value: string;
   setValue: (v: string) => void;
   validation: ValidationResult | null;
@@ -57,6 +59,7 @@ function ConfigInputPanel({
   label,
   collapsedLabel,
   subLabel,
+  placeholder,
   value,
   setValue,
   validation,
@@ -127,7 +130,7 @@ function ConfigInputPanel({
                 detection.markNextChangeImmediate();
                 onPaste();
               }}
-              placeholder="Paste config here..."
+              placeholder={placeholder}
               spellCheck={false}
               autoCorrect="off"
               autoCapitalize="off"
@@ -151,19 +154,27 @@ function ConfigInputPanel({
               aria-label={`Show duplicate key details for ${label}`}
               suppressHydrationWarning
             >
-              <span>
-                <strong>Duplicate keys found.</strong> Fix before comparing.
+              <span className="flex items-start gap-2">
+                <IconAlertTriangle size={16} stroke={2} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>
+                  <strong>Duplicate keys found.</strong> Fix before comparing.
+                </span>
               </span>
-              <span className="shrink-0 font-mono text-xs text-red-100/85">View details</span>
+              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-red-100/85">
+                View details
+                <IconChevronRight size={14} stroke={2} aria-hidden="true" />
+              </span>
             </button>
           )}
           {validation && !validation.valid && !hasDuplicateIssues && (
             <div
-              className="mt-2 p-3 rounded-lg border border-red-400/50 bg-red-400/10 text-red-300 text-sm"
+              className="mt-2 flex items-start gap-2 rounded-lg border border-red-400/50 bg-red-400/10 p-3 text-sm text-red-300"
               role="alert"
               aria-live="polite"
               suppressHydrationWarning
             >
+              <IconAlertTriangle size={16} stroke={2} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 break-words">
               <strong>Invalid {String(validation.format).toUpperCase()}:</strong> {validation.error}
               {errorLine !== null ? (
                 <>
@@ -178,14 +189,16 @@ function ConfigInputPanel({
                   </button>
                 </>
               ) : null}
+              </span>
             </div>
           )}
           {validation && validation.valid && value.trim() && (
             <div
-              className="mt-2 p-2 rounded-lg border border-green-400/50 bg-green-400/10 text-green-300 text-sm"
+              className="mt-2 flex items-center gap-2 rounded-lg border border-green-400/50 bg-green-400/10 px-3 py-2 text-sm text-green-300"
               aria-live="polite"
               suppressHydrationWarning
             >
+              <IconCircleCheck size={16} stroke={2} className="shrink-0" aria-hidden="true" />
               Valid {String(validation.format).toUpperCase()} detected ({value.length.toLocaleString()} characters)
             </div>
           )}
@@ -230,6 +243,7 @@ export function JsonInputGrid({
         label="Template"
         collapsedLabel="A"
         subLabel="— source of truth, key order reference"
+        placeholder="Paste Template A here (JSON, YAML or .env)..."
         value={refText}
         setValue={setRefText}
         validation={validationA}
@@ -261,6 +275,7 @@ export function JsonInputGrid({
         label="Target"
         collapsedLabel="B"
         subLabel="— your environment config"
+        placeholder="Paste Target B here (JSON, YAML or .env)..."
         value={targetText}
         setValue={setTargetText}
         validation={validationB}

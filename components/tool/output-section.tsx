@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { IconCheck, IconCopy, IconRefresh, IconStarFilled } from "@tabler/icons-react";
 import type { CompareResult } from "@/types/diff";
 import type { ShikiLang, ShikiTokenLine } from "@/lib/shiki/getHighlighter";
 import type { SupportedFormat } from "@/lib/validateInput";
@@ -45,7 +46,7 @@ export type OutputSectionProps = {
   buttonBase: string;
   buttonPrimary: string;
   canCopy: boolean;
-  onCopyResult: () => void;
+  onCopyResult: () => Promise<boolean>;
   onStartAgain: () => void;
   activeTab: "result" | "compare";
   setActiveTab: (tab: "result" | "compare") => void;
@@ -82,6 +83,17 @@ export function OutputSection({
   const hasResultText = Boolean(resultText?.length);
 
   const [tokens, setTokens] = useState<ShikiTokenLine[] | null>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const copyResetRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(copyResetRef.current), []);
+
+  async function handleCopy() {
+    const ok = await onCopyResult();
+    setCopyState(ok ? "copied" : "failed");
+    window.clearTimeout(copyResetRef.current);
+    copyResetRef.current = window.setTimeout(() => setCopyState("idle"), 2000);
+  }
 
   useEffect(() => {
     if (activeTab !== "result" || !resultText) {
@@ -153,6 +165,7 @@ export function OutputSection({
             className={activeTab === "compare" ? activeTabClass : inactiveTabClass}
             onClick={() => setActiveTab("compare")}
             type="button"
+            aria-pressed={activeTab === "compare"}
           >
             Visual Compare
           </button>
@@ -160,39 +173,26 @@ export function OutputSection({
             className={activeTab === "result" ? activeTabClass : inactiveTabClass}
             onClick={() => setActiveTab("result")}
             type="button"
+            aria-pressed={activeTab === "result"}
           >
             Reordered Result
           </button>
         </div>
         <div className="grid grid-cols-2 items-center gap-2 pb-3 sm:flex sm:pb-2">
           <button className={ghostActionClass} onClick={onStartAgain} type="button">
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4 shrink-0"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 12a9 9 0 1 0 3-6.7" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 4v5h5" />
-            </svg>
+            <IconRefresh size={16} stroke={2} className="shrink-0" aria-hidden="true" />
             Start again
           </button>
           {hasResultText ? (
-            <button className={primaryActionClass} onClick={onCopyResult} type="button" disabled={!canCopy}>
-              <svg
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <rect x="9" y="9" width="11" height="11" rx="2" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-              Copy aligned B
+            <button className={primaryActionClass} onClick={() => void handleCopy()} type="button" disabled={!canCopy}>
+              {copyState === "copied" ? (
+                <IconCheck size={16} stroke={2.25} className="shrink-0 text-[var(--ok)]" aria-hidden="true" />
+              ) : (
+                <IconCopy size={16} stroke={2} className="shrink-0" aria-hidden="true" />
+              )}
+              <span aria-live="polite">
+                {copyState === "copied" ? "Copied" : copyState === "failed" ? "Copy failed" : "Copy aligned B"}
+              </span>
             </button>
           ) : null}
         </div>
@@ -200,7 +200,7 @@ export function OutputSection({
 
       {activeTab === "result" ? (
         <>
-          <h2 className="mb-2 font-sans text-[18px] font-normal leading-tight tracking-tight text-[var(--muted)]">4) Reordered Result</h2>
+          <h2 className="mb-2 font-sans text-[18px] font-normal leading-tight tracking-tight text-[var(--text)]">Reordered result</h2>
           <div className="mb-2 font-sans text-[14px] font-normal leading-relaxed tracking-normal text-[var(--muted)]">
             This is <strong>B</strong> with only the <strong>key order</strong> adjusted to match{" "}
             <strong>A</strong> (diff-friendly). Values are unchanged.
@@ -242,7 +242,7 @@ export function OutputSection({
                         <button
                           key={star}
                           type="button"
-                          className={`h-8 w-8 rounded-full text-[20px] leading-none transition-colors ${
+                          className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
                             rating >= star
                               ? "text-[var(--accent)]"
                               : "text-[var(--muted)] hover:text-[var(--text)]"
@@ -252,7 +252,7 @@ export function OutputSection({
                           aria-label={`${star} star${star === 1 ? "" : "s"}`}
                           onClick={() => onRate(star)}
                         >
-                          &#9733;
+                          <IconStarFilled size={20} aria-hidden="true" />
                         </button>
                       ))}
                     </div>
@@ -273,7 +273,7 @@ export function OutputSection({
             </>
           ) : (
             <div className="text-[14px] text-[var(--muted)]">
-              Run <strong>Align & Compare</strong> to see differences.
+              Run <strong>Compare configs</strong> to see differences.
             </div>
           )}
         </>

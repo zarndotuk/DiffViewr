@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import type { DuplicateKeyIssue } from "@/lib/duplicateKeys";
 
 export type DuplicateIssueGroup = {
@@ -16,45 +17,45 @@ type Props = {
 };
 
 export function DuplicateKeysModal({ groups, onEditFile }: Props) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const firstActionRef = useRef<HTMLButtonElement | null>(null);
   const totalIssues = groups.reduce((sum, group) => sum + group.issues.length, 0);
+  const hasGroups = groups.length > 0;
 
   useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
     firstActionRef.current?.focus();
-  }, []);
+  }, [hasGroups]);
 
-  if (groups.length === 0) return null;
+  if (!hasGroups) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 px-3 py-4 backdrop-blur-sm sm:items-center sm:px-6"
-      role="presentation"
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
+    <dialog
+      ref={dialogRef}
+      className="app-dialog mx-auto mb-4 mt-auto flex-col w-[calc(100%-1.5rem)] max-w-3xl overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--danger)_55%,var(--border))] bg-[var(--panel)] p-0 text-[var(--text)] shadow-[0_24px_80px_rgba(0,0,0,0.5)] open:flex sm:my-auto"
+      aria-labelledby="duplicate-keys-title"
+      aria-describedby="duplicate-keys-description"
+      onCancel={(event) => {
         event.preventDefault();
         onEditFile(groups[0]);
       }}
     >
-      <section
-        className="w-full max-w-3xl overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--danger)_55%,var(--border))] bg-[var(--panel)] shadow-[0_24px_80px_rgba(0,0,0,0.5)]"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="duplicate-keys-title"
-        aria-describedby="duplicate-keys-description"
-      >
-        <div className="border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--danger)_12%,var(--panel))] px-4 py-4 sm:px-5">
-          <p className="font-mono text-[11px] uppercase tracking-[1.6px] text-[var(--danger)]">
+        <div className="shrink-0 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--danger)_12%,var(--panel))] px-4 py-4 sm:px-5">
+          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[1.6px] text-[var(--danger)]">
+            <IconAlertTriangle size={14} stroke={2} aria-hidden="true" />
             Duplicate key validation
           </p>
-          <h2 id="duplicate-keys-title" className="mt-2 text-xl font-semibold tracking-tight text-[var(--text)]">
+          <h1 id="duplicate-keys-title" className="mt-2 text-xl font-semibold tracking-tight text-[var(--text)]">
             Duplicate keys found, fix before comparing
-          </h2>
+          </h1>
           <p id="duplicate-keys-description" className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
             DiffViewr blocks last-write-wins behavior. Remove duplicates or merge values into one definition, then compare again.
           </p>
         </div>
 
-        <div className="max-h-[68dvh] overflow-y-auto px-4 py-4 sm:px-5">
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
           <div className="mb-3 flex items-center justify-between gap-3 font-mono text-xs text-[var(--muted)]">
             <span>{totalIssues} issue{totalIssues === 1 ? "" : "s"} found</span>
             <span>No compare bypass available</span>
@@ -68,7 +69,7 @@ export function DuplicateKeysModal({ groups, onEditFile }: Props) {
               >
                 <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 className="text-sm font-semibold text-[var(--text)]">{group.label}</h3>
+                    <h2 className="text-sm font-semibold text-[var(--text)]">{group.label}</h2>
                     <p className="mt-1 font-mono text-xs text-[var(--muted)]">
                       {group.issues.length} duplicate key issue{group.issues.length === 1 ? "" : "s"}
                     </p>
@@ -122,7 +123,6 @@ export function DuplicateKeysModal({ groups, onEditFile }: Props) {
             ))}
           </div>
         </div>
-      </section>
-    </div>
+    </dialog>
   );
 }
