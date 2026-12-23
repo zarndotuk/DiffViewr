@@ -8,7 +8,6 @@
     "css:watch": "tailwindcss -i ./app/globals.css -o ./app/generated.css --watch",
     "dev": "npm run css:build && concurrently --kill-others-on-fail \"npm run css:watch\" \"next dev\"",
     "build": "npm run css:build && next build",
-    "postbuild": "next-sitemap",
     "analyze:bundle": "node scripts/report-route-bundles.mjs",
     "start": "next start",
     "lint": "eslint .",
