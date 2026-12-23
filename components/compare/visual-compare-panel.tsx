@@ -5,7 +5,7 @@ import type { CompareResult, DiffNode, DiffKind } from "@/types/diff";
 import { renderTokens } from "@/components/code/token-spans";
 import { tokenizeLine } from "@/lib/highlight/tokenize";
 import { DiffSummaryBar } from "@/components/compare/diff-summary-bar";
-import { MiniMap } from "@/components/compare/mini-map";
+import { MiniMap, type MiniMapRow } from "@/components/compare/mini-map";
 
 function collectPaths(node: DiffNode, paths: string[] = []) {
   paths.push(node.path);
@@ -652,6 +652,9 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const contentLayerRef = useRef<HTMLDivElement | null>(null);
+  const contentLayerBRef = useRef<HTMLDivElement | null>(null);
+  const headerARef = useRef<HTMLDivElement | null>(null);
+  const headerBRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const searchReturnFocusRef = useRef<HTMLElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -659,7 +662,9 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
   const [contentMetrics, setContentMetrics] = useState({
     contentScrollHeight: ROW_HEIGHT,
     contentOffsetTop: 0,
-    rowHeight: ROW_HEIGHT
+    rowHeight: ROW_HEIGHT,
+    firstRowTop: 0,
+    headerHeight: 0
   });
 
   const inferAForLine = useCallback(
@@ -772,22 +777,17 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
   const editorContentHeight = (visibleLineIndices.length + TRAILING_EDITOR_LINES) * ROW_HEIGHT;
   const editorOuterHeight = editorContentHeight + JSON_VIEW_VERTICAL_PADDING;
   const contentScrollTop = Math.max(0, scrollTop - contentMetrics.contentOffsetTop);
-  const viewportContentTop = Math.min(
-    contentMetrics.contentScrollHeight,
-    contentScrollTop
-  );
-  const viewportContentBottom = Math.min(
-    contentMetrics.contentScrollHeight,
-    Math.max(0, scrollTop + viewportHeight - contentMetrics.contentOffsetTop)
-  );
-  const viewportContentHeight = Math.max(0, viewportContentBottom - viewportContentTop);
 
   useEffect(() => {
     const scrollElement = scrollRef.current;
-    const contentElement = contentLayerRef.current;
-    if (!scrollElement || !contentElement) return;
+    const contentA = contentLayerRef.current;
+    const contentB = contentLayerBRef.current;
+    if (!scrollElement || !contentA || !contentB) return;
 
     const updateMetrics = () => {
+      // On phones only one pane is displayed; measure whichever one is visible.
+      const contentElement = contentA.offsetParent !== null ? contentA : contentB;
+      const headerElement = headerARef.current?.offsetParent ? headerARef.current : headerBRef.current;
       const scrollRect = scrollElement.getBoundingClientRect();
       const contentRect = contentElement.getBoundingClientRect();
       const rowElement = contentElement.querySelector<HTMLElement>("[data-line-row='true']");
@@ -795,13 +795,17 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
       const nextMetrics = {
         contentScrollHeight: contentElement.scrollHeight || contentRect.height || editorContentHeight,
         contentOffsetTop: scrollElement.scrollTop + contentRect.top - scrollRect.top,
-        rowHeight: measuredRowHeight
+        rowHeight: measuredRowHeight,
+        firstRowTop: scrollElement.scrollTop + contentRect.top - scrollRect.top - scrollElement.clientTop,
+        headerHeight: headerElement?.offsetHeight ?? 0
       };
 
       setContentMetrics((current) =>
         current.contentScrollHeight === nextMetrics.contentScrollHeight &&
         current.contentOffsetTop === nextMetrics.contentOffsetTop &&
-        current.rowHeight === nextMetrics.rowHeight
+        current.rowHeight === nextMetrics.rowHeight &&
+        current.firstRowTop === nextMetrics.firstRowTop &&
+        current.headerHeight === nextMetrics.headerHeight
           ? current
           : nextMetrics
       );
@@ -810,13 +814,14 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
     updateMetrics();
     const observer = new ResizeObserver(updateMetrics);
     observer.observe(scrollElement);
-    observer.observe(contentElement);
+    observer.observe(contentA);
+    observer.observe(contentB);
     window.addEventListener("resize", updateMetrics);
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", updateMetrics);
     };
-  }, [editorContentHeight, visibleLineIndices.length]);
+  }, [editorContentHeight, mobilePane, visibleLineIndices.length]);
 
   const virtualWindow = useMemo(() => {
     const start = Math.max(
@@ -872,6 +877,73 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
       });
     }
   }, [aligned.length, contentMetrics.contentOffsetTop, contentMetrics.rowHeight, visibleLineIndices]);
+
+  const rowByLine = useMemo(() => {
+    const map = new Map<number, number>();
+    visibleLineIndices.forEach((lineIndex, row) => map.set(lineIndex, row));
+    return map;
+  }, [visibleLineIndices]);
+
+  const changeRows = useMemo(
+    () => changeLineIndices.map((lineIndex) => rowByLine.get(lineIndex) ?? -1),
+    [changeLineIndices, rowByLine]
+  );
+
+  const miniMapRows = useMemo<MiniMapRow[]>(
+    () =>
+      visibleLineIndices.map((lineIndex) => {
+        const line = aligned[lineIndex];
+        const text = line.bText.length >= line.aText.length ? line.bText : line.aText;
+        const trimmed = text.trimStart();
+        const kind = inferBetweenKind(line);
+        return {
+          indent: text.length - trimmed.length,
+          length: trimmed.trimEnd().length,
+          kind: kind && kind !== "same" && activeFilterSet.has(kind as ActiveDiffKind) ? kind : undefined
+        };
+      }),
+    [activeFilterSet, aligned, inferBetweenKind, visibleLineIndices]
+  );
+
+  const activeRow = activeLine === null ? null : rowByLine.get(activeLine) ?? null;
+  const { missingInB, extraInB, changedValues, typeMismatches } = result.summary;
+  const hasChanges = missingInB + extraInB + changedValues + typeMismatches > 0;
+
+  const jumpToRow = useCallback((row: number, toleranceRows: number) => {
+    let low = 0;
+    let high = changeRows.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (changeRows[mid] < row) low = mid + 1;
+      else high = mid;
+    }
+    let nearest = -1;
+    let nearestDistance = Infinity;
+    for (const candidate of [low - 1, low]) {
+      if (candidate < 0 || candidate >= changeRows.length) continue;
+      const distance = Math.abs(changeRows[candidate] - row);
+      if (distance < nearestDistance) {
+        nearest = candidate;
+        nearestDistance = distance;
+      }
+    }
+    if (nearest >= 0 && nearestDistance <= toleranceRows) {
+      goToChange(nearest);
+      return;
+    }
+    const lineIndex = visibleLineIndices[row];
+    if (lineIndex !== undefined) scrollToLine(lineIndex);
+  }, [changeRows, goToChange, scrollToLine, visibleLineIndices]);
+
+  const scrollToRow = useCallback((row: number) => {
+    const element = scrollRef.current;
+    if (!element) return;
+    element.scrollTop = contentMetrics.firstRowTop + row * contentMetrics.rowHeight - contentMetrics.headerHeight;
+  }, [contentMetrics.firstRowTop, contentMetrics.headerHeight, contentMetrics.rowHeight]);
+
+  const scrollByWheel = useCallback((deltaY: number) => {
+    scrollRef.current?.scrollBy({ top: deltaY });
+  }, []);
 
   const navigateToSearchMatch = useCallback((position: number) => {
     if (visibleSearchMatches.length === 0) return;
@@ -1045,7 +1117,8 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
           Aligned B
         </button>
       </div>
-      <div className="relative">
+      <div className="flex items-stretch gap-1.5">
+      <div className="relative min-w-0 flex-1">
         <div
           ref={scrollRef}
           onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
@@ -1056,7 +1129,7 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
             className={`${mobilePane === "a" ? "block" : "hidden"} min-w-0 flex-1 basis-0 overflow-x-auto overflow-y-hidden md:block`}
           >
             <div style={{ minWidth: paneContentWidths.a }}>
-              <div className="sticky top-0 z-10 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_75%,transparent)] px-3 py-2 text-xs uppercase text-[var(--muted)]">
+              <div ref={headerARef} className="sticky top-0 z-10 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_75%,transparent)] px-3 py-2 text-xs uppercase text-[var(--muted)]">
                 Template (A)
               </div>
               <div
@@ -1122,26 +1195,11 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
               </div>
             </div>
           </div>
-          <div className="hidden self-start md:block">
-            <MiniMap
-              visibleLineIndices={visibleLineIndices}
-              changeLineIndices={changeLineIndices}
-              aligned={aligned}
-              inferBetweenKind={inferBetweenKind}
-              activeFilterSet={activeFilterSet}
-              onScrollToLine={scrollToLine}
-              contentScrollHeight={contentMetrics.contentScrollHeight}
-              contentTopOffset={Math.max(0, contentMetrics.contentOffsetTop - 1)}
-              viewportContentTop={viewportContentTop}
-              viewportContentHeight={viewportContentHeight}
-              rowHeight={contentMetrics.rowHeight}
-            />
-          </div>
           <div
             className={`${mobilePane === "b" ? "block" : "hidden"} min-w-0 flex-1 basis-0 overflow-x-auto overflow-y-hidden md:block`}
           >
             <div style={{ minWidth: paneContentWidths.b }}>
-              <div className="sticky top-0 z-10 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_75%,transparent)] px-3 py-2 text-xs uppercase text-[var(--muted)]">
+              <div ref={headerBRef} className="sticky top-0 z-10 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_75%,transparent)] px-3 py-2 text-xs uppercase text-[var(--muted)]">
                 Aligned (B)
               </div>
               <div
@@ -1149,6 +1207,7 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
                 style={{ height: editorOuterHeight }}
               >
                 <div
+                  ref={contentLayerBRef}
                   className="relative w-full"
                   style={{ height: editorContentHeight }}
                 >
@@ -1210,7 +1269,7 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
         </div>
 
        {changeLineIndices.length > 0 && (
-         <div className="mobile-change-nav absolute bottom-3 right-3 z-30 flex w-[calc(100%_-_2rem)] max-w-sm items-center justify-center gap-1 rounded-full border border-[color-mix(in_srgb,var(--accent)_35%,var(--border))] bg-[var(--panel)]/50 px-0.5 py-1 shadow-[0_4px_12px_rgba(0,0,0,0.14)] sm:bottom-6 sm:right-6 sm:w-fit sm:max-w-none">
+         <div className="mobile-change-nav absolute bottom-3 right-3 z-30 flex w-[calc(100%_-_2rem)] max-w-sm items-center justify-center gap-1 rounded-full border border-[var(--border)] bg-[var(--panel)]/50 px-0.5 py-1 shadow-[0_4px_12px_rgba(0,0,0,0.14)] sm:bottom-6 sm:right-6 sm:w-fit sm:max-w-none">
            <button
              type="button"
              className="flex min-h-11 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[12px] text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] hover:text-[var(--text)] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
@@ -1234,6 +1293,21 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
            </button>
          </div>
        )}
+       </div>
+       {miniMapRows.length > 0 && hasChanges ? (
+         <MiniMap
+           rows={miniMapRows}
+           activeRow={activeRow}
+           firstRowTop={contentMetrics.firstRowTop}
+           rowHeight={contentMetrics.rowHeight || ROW_HEIGHT}
+           scrollTop={scrollTop}
+           viewportHeight={viewportHeight}
+           headerHeight={contentMetrics.headerHeight}
+           onJumpToRow={jumpToRow}
+           onScrollToRow={scrollToRow}
+           onWheelScroll={scrollByWheel}
+         />
+       ) : null}
        </div>
      </div>
    );

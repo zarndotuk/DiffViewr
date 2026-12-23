@@ -129,7 +129,7 @@ export function FormatDiffPage({ page }: FormatDiffPageProps) {
 
           <div className="hero-preview-stage mx-auto w-full min-w-0 max-w-[560px] lg:mx-0">
             <div className="hero-preview-backplate" aria-hidden="true" />
-            <div className="hero-preview-float relative z-10 overflow-hidden rounded-xl border border-[color-mix(in_srgb,var(--accent)_28%,var(--border))] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] shadow-[0_20px_55px_rgba(0,8,13,0.36)]">
+            <div className="hero-preview-float relative z-10 overflow-hidden rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] shadow-[0_20px_55px_rgba(0,8,13,0.36)]">
               <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3 font-mono">
                 <div className="min-w-0">
                   <span className="block text-[10px] uppercase tracking-[0.14em] text-cyan-400">

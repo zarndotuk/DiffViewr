@@ -11,6 +11,7 @@ import {
 } from "@/components/tool/duplicate-keys-modal";
 import { JsonInputGrid } from "@/components/tool/json-input-grid";
 import { StartAgainDialog } from "@/components/tool/start-again-dialog";
+import { CompareSummaryDialog } from "@/components/tool/compare-summary-dialog";
 import type { OutputSectionProps } from "@/components/tool/output-section";
 import type { SupportedFormat, ValidationResult } from "@/lib/validateInput";
 import { useReorderArrays } from "@/hooks/use-reorder-arrays";
@@ -108,6 +109,7 @@ export default function Page() {
   const targetImmediateValidateNext = useRef(false);
   const [showFeedbackPrompt, setShowFeedbackPrompt] = useState<boolean>(false);
   const [showStartAgainConfirm, setShowStartAgainConfirm] = useState<boolean>(false);
+  const [showCompareSummary, setShowCompareSummary] = useState<boolean>(false);
   const [rating, setRating] = useState<number>(0);
   const [hasRated, setHasRated] = useState<boolean>(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -293,6 +295,7 @@ export default function Page() {
 
   function startAgain() {
     setShowStartAgainConfirm(false);
+    setShowCompareSummary(false);
     comparisonRequestRef.current += 1;
     clearMessages();
     setIsProcessing(false);
@@ -406,6 +409,7 @@ export default function Page() {
       setActiveTab("compare");
       setInputsCollapsed(true);
       setViewMode("results");
+      setShowCompareSummary(true);
       requestAnimationFrame(() => {
         resultSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
@@ -550,13 +554,13 @@ const jsonInputSizeClass =
     ? "min-h-[160px] max-h-[220px]"
     : "min-h-[300px] sm:min-h-[380px] lg:min-h-[520px]";
 const buttonBase =
-  "cyberpunk-button px-3 py-2 rounded-lg font-sans text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#00d4aa] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]";
+  "cyberpunk-button px-3 py-2 rounded-lg font-sans text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]";
 const buttonPrimary =
-  "cyberpunk-button primary px-3 py-2 rounded-lg font-sans text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#00d4aa] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]";
+  "cyberpunk-button primary px-3 py-2 rounded-lg font-sans text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]";
   const ctaButton =
     "inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-5 py-3 font-sans text-[15px] font-medium text-[var(--muted)] " +
     "cursor-not-allowed transition-colors duration-200 enabled:cursor-pointer enabled:border-transparent enabled:bg-cyan-400 enabled:text-[#0c0e11] " +
-    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#00d4aa] " +
+    "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--accent)] " +
     "focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]";
 
   return (
@@ -582,7 +586,7 @@ const buttonPrimary =
           aria-labelledby="compare-progress-title"
           aria-describedby="compare-progress-description"
         >
-          <div className="modal-card-in w-full max-w-[440px] rounded-xl border border-[color-mix(in_srgb,var(--accent)_32%,var(--border))] bg-[var(--panel)] p-5 shadow-[0_24px_70px_rgba(0,8,13,0.52)] sm:p-6">
+          <div className="modal-card-in w-full max-w-[440px] rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5 shadow-[0_24px_70px_rgba(0,8,13,0.52)] sm:p-6">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-400/10 text-cyan-300">
                 <IconAdjustmentsHorizontal size={19} stroke={1.75} aria-hidden="true" />
@@ -800,6 +804,10 @@ const buttonPrimary =
 
       {duplicateIssueGroups ? (
         <DuplicateKeysModal groups={duplicateIssueGroups} onEditFile={editDuplicateFile} />
+      ) : null}
+
+      {showCompareSummary && compare ? (
+        <CompareSummaryDialog summary={compare.summary} onClose={() => setShowCompareSummary(false)} />
       ) : null}
 
       {showStartAgainConfirm ? (
