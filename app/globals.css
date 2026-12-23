@@ -72,9 +72,19 @@ html {
     "Fira Code", monospace;
   --sans: var(--app-font-sans);
   --mono: var(--app-font-mono);
+  --syntax-key: var(--accent);
+  --syntax-string: #e6e4f5;
+  --syntax-literal: #8fb8ff;
+  --syntax-punct: color-mix(in srgb, var(--muted) 70%, transparent);
+  --syntax-comment: #7a82a3;
 }
 
 html[data-theme="light"] {
+  --syntax-key: #0e7490;
+  --syntax-string: #1e293b;
+  --syntax-literal: #1d4ed8;
+  --syntax-punct: #64748b;
+  --syntax-comment: #94a3b8;
   color-scheme: light;
   --bg: #F7F8FC;
   --panel: #fffdf6;
@@ -670,6 +680,27 @@ input {
   white-space: pre;
   overflow-wrap: normal;
   font-size: 12px;
+}
+
+.tok-key {
+  color: var(--syntax-key);
+}
+
+.tok-string {
+  color: var(--syntax-string);
+}
+
+.tok-literal {
+  color: var(--syntax-literal);
+}
+
+.tok-punct {
+  color: var(--syntax-punct);
+}
+
+.tok-comment {
+  color: var(--syntax-comment);
+  font-style: italic;
 }
 
 .json-line-active {

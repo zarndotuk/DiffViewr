@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CompareResult, DiffNode, DiffKind } from "@/types/diff";
-import type { ShikiTokenLine } from "@/lib/shiki/getHighlighter";
+import { renderTokens } from "@/components/code/token-spans";
+import { tokenizeLine } from "@/lib/highlight/tokenize";
 import { DiffSummaryBar } from "@/components/compare/diff-summary-bar";
 import { MiniMap } from "@/components/compare/mini-map";
 
@@ -682,45 +683,6 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
     [inferAForLine, inferBForLine]
   );
 
-  const aCode = useMemo(() => aligned.map((l) => l.aText).join("\n"), [aligned]);
-  const bCode = useMemo(() => aligned.map((l) => l.bText).join("\n"), [aligned]);
-
-  const shouldHighlight = useMemo(() => {
-    const totalChars = aCode.length + bCode.length;
-    return aligned.length <= 3000 && totalChars <= 600_000;
-  }, [aligned.length, aCode, bCode]);
-
-  const [aTokens, setATokens] = useState<ShikiTokenLine[] | null>(null);
-  const [bTokens, setBTokens] = useState<ShikiTokenLine[] | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    setATokens(null);
-    setBTokens(null);
-    if (!shouldHighlight) return () => {
-      cancelled = true;
-    };
-
-    (async () => {
-      try {
-        const { shikiTokenizeLines } = await import("@/lib/shiki/getHighlighter");
-        const [nextA, nextB] = await Promise.all([
-          shikiTokenizeLines({ code: aCode, lang: "json" }),
-          shikiTokenizeLines({ code: bCode, lang: "json" })
-        ]);
-        if (cancelled) return;
-        setATokens(nextA);
-        setBTokens(nextB);
-      } catch {
-        // Best-effort highlighting only.
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [aCode, bCode, shouldHighlight]);
-
   const [activeChangePos, setActiveChangePos] = useState(0);
   const [activeLine, setActiveLine] = useState<number | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -975,17 +937,8 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
     navigateToSearchMatch(0);
   }, [navigateToSearchMatch, searchOpen, searchQuery, visibleSearchMatches.length]);
 
-  function renderTokenLine(tokens: ShikiTokenLine | undefined, fallbackText: string) {
-    if (!tokens) return <span className="json-code whitespace-pre">{fallbackText}</span>;
-    return (
-      <span className="json-code">
-        {tokens.map((t, i) => (
-          <span key={i} style={t.color ? { color: t.color } : undefined}>
-            {t.content}
-          </span>
-        ))}
-      </span>
-    );
+  function renderTokenLine(text: string) {
+    return <span className="json-code">{renderTokens(tokenizeLine(text, "json"))}</span>;
   }
 
   return (
@@ -1150,7 +1103,7 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
                         <span className="json-lineno" aria-hidden="true">
                           {idx + 1}
                         </span>
-                        {renderTokenLine(aTokens?.[idx], line.aText)}
+                        {renderTokenLine(line.aText)}
                       </div>
                     );
                   })}
@@ -1234,7 +1187,7 @@ export function VisualComparePanel({ result }: { result: CompareResult }) {
                         <span className="json-lineno" aria-hidden="true">
                           {idx + 1}
                         </span>
-                        {renderTokenLine(bTokens?.[idx], line.bText)}
+                        {renderTokenLine(line.bText)}
                       </div>
                     );
                   })}

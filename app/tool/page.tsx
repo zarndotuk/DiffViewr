@@ -763,7 +763,6 @@ const buttonPrimary =
               activeTab={activeTab}
               setActiveTab={setActiveTab}
               resultText={result?.resultText ?? null}
-              resultFormat={result?.targetFormat ?? "json"}
               compare={compare}
               canCopy={canCopy}
               onCopyResult={copyResult}

@@ -1,10 +1,24 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { IconAlertTriangle, IconChevronRight, IconCircleCheck } from "@tabler/icons-react";
+import { renderTokens } from "@/components/code/token-spans";
 import { FormatBadge } from "@/components/tool/format-badge";
 import { useFormatDetection } from "@/hooks/use-format-detection";
+import { guessLang, tokenizeLines } from "@/lib/highlight/tokenize";
 import type { ValidationResult } from "@/lib/validateInput";
+
+const MAX_HIGHLIGHT_LINES = 20_000;
+const MAX_HIGHLIGHT_CHARS = 1_000_000;
+const OVERSCAN_LINES = 30;
+const FALLBACK_LINE_HEIGHT = 26;
+const FALLBACK_VIEWPORT_HEIGHT = 600;
+
+const highlightedTextareaStyle: CSSProperties = {
+  color: "transparent",
+  background: "transparent",
+  caretColor: "var(--text)"
+};
 
 type Props = {
   panelClass: string;
@@ -77,10 +91,49 @@ function ConfigInputPanel({
   const duplicateIssues = validation && !validation.valid ? validation.issues ?? [] : [];
   const hasDuplicateIssues = duplicateIssues.length > 0;
   const [scrollTop, setScrollTop] = useState(0);
+  const [scrollLeft, setScrollLeft] = useState(0);
   const lineNumbers = useMemo(
     () => Array.from({ length: Math.max(1, value.split(/\r\n|\r|\n/).length) }, (_, index) => index + 1),
     [value]
   );
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [metrics, setMetrics] = useState({ lineHeight: FALLBACK_LINE_HEIGHT, height: FALLBACK_VIEWPORT_HEIGHT });
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const measure = () => {
+      const lineHeight = Number.parseFloat(window.getComputedStyle(el).lineHeight) || FALLBACK_LINE_HEIGHT;
+      const height = el.clientHeight || FALLBACK_VIEWPORT_HEIGHT;
+      setMetrics((current) =>
+        current.lineHeight === lineHeight && current.height === height ? current : { lineHeight, height }
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [collapsed]);
+
+  const tokenLines = useMemo(() => {
+    if (!value || lineNumbers.length > MAX_HIGHLIGHT_LINES || value.length > MAX_HIGHLIGHT_CHARS) {
+      return null;
+    }
+    return tokenizeLines(value, guessLang(value));
+  }, [lineNumbers.length, value]);
+
+  const firstLine = Math.max(0, Math.floor(scrollTop / metrics.lineHeight) - OVERSCAN_LINES);
+  const lastLine = Math.ceil((scrollTop + metrics.height) / metrics.lineHeight) + OVERSCAN_LINES;
+
+  const highlighted = useMemo(() => {
+    if (!tokenLines) return null;
+    return tokenLines.slice(firstLine, lastLine).map((tokens, offset) => (
+      <Fragment key={firstLine + offset}>
+        {renderTokens(tokens)}
+        {"\n"}
+      </Fragment>
+    ));
+  }, [firstLine, lastLine, tokenLines]);
 
   return (
     <section className={panelClass}>
@@ -120,12 +173,32 @@ function ConfigInputPanel({
                 ))}
               </div>
             </div>
+            {highlighted ? (
+              <pre
+                className="pointer-events-none absolute inset-0 m-0 overflow-hidden whitespace-pre rounded-b-xl bg-[var(--panel)] p-3 pl-16 font-mono text-[16px] leading-relaxed text-[var(--text)] sm:text-[14px]"
+                aria-hidden="true"
+              >
+                <code
+                  className="block [font:inherit]"
+                  style={{
+                    transform: `translate(${-scrollLeft}px, ${firstLine * metrics.lineHeight - scrollTop}px)`
+                  }}
+                >
+                  {highlighted}
+                </code>
+              </pre>
+            ) : null}
             <textarea
+              ref={textareaRef}
               id={id}
-              className={`${inputClass} ${jsonInputSizeClass} block rounded-t-none pl-16`}
+              className={`${inputClass} ${jsonInputSizeClass} relative block rounded-t-none pl-16`}
+              style={highlighted ? highlightedTextareaStyle : undefined}
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+              onScroll={(event) => {
+                setScrollTop(event.currentTarget.scrollTop);
+                setScrollLeft(event.currentTarget.scrollLeft);
+              }}
               onPaste={() => {
                 detection.markNextChangeImmediate();
                 onPaste();
