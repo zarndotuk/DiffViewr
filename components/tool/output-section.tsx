@@ -199,10 +199,10 @@ export function OutputSection({
                 <div className="mt-6 flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_88%,transparent)] p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <div className="font-sans text-[14px] font-medium text-[var(--text)]">
-                      How was the visual compare?
+                      How was your experience with DiffViewr?
                     </div>
                     <p className="mt-1 font-sans text-[13px] text-[var(--muted)]">
-                      A quick rating helps improve the compare view.
+                      A quick rating helps us make DiffViewr better.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">

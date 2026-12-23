@@ -166,9 +166,10 @@ export default function Page() {
         })}
       </section>
 
-      <section className="mx-auto w-full max-w-6xl px-0 pb-8 lg:px-10">
-        <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[color-mix(in_srgb,var(--panel)_76%,transparent)]">
-          <div className="flex flex-col gap-4 border-b border-[var(--border)] px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-7">
+      <section className="signal-band relative -mx-4 overflow-hidden border-y border-[var(--border)] sm:-mx-6 lg:-mx-10">
+        <div className="feature-stage-grid absolute inset-0" aria-hidden="true" />
+        <div className="relative z-10 mx-auto w-full max-w-6xl py-4 sm:py-6 lg:px-10">
+          <div className="flex flex-col gap-4 px-5 pb-2 pt-5 sm:flex-row sm:items-end sm:justify-between sm:px-7">
             <div>
               <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-cyan-400">
                 <IconFilterCode size={14} stroke={1.75} aria-hidden="true" />
@@ -217,7 +218,7 @@ export default function Page() {
               </div>
             </article>
 
-            <div className="relative flex min-h-24 items-center justify-center border-y border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_52%,transparent)] lg:min-h-0 lg:border-x lg:border-y-0">
+            <div className="relative flex min-h-24 items-center justify-center lg:min-h-0">
               <div className="absolute left-6 right-6 top-1/2 h-px bg-[var(--border)] lg:bottom-7 lg:left-1/2 lg:right-auto lg:top-7 lg:h-auto lg:w-px" />
               <div className="relative flex items-center gap-3 rounded-full border border-cyan-400/30 bg-[var(--bg)] px-4 py-2 font-mono text-[11px] text-cyan-400 shadow-[0_0_28px_rgba(34,211,238,0.12)] lg:flex-col lg:gap-1.5 lg:px-3">
                 <IconAdjustmentsHorizontal size={17} stroke={1.75} aria-hidden="true" />
@@ -226,7 +227,7 @@ export default function Page() {
               </div>
             </div>
 
-            <article className="relative bg-[linear-gradient(135deg,color-mix(in_srgb,var(--ok)_8%,transparent),transparent_58%)] px-5 py-6 sm:px-7 sm:py-7">
+            <article className="relative px-5 py-6 sm:px-7 sm:py-7">
               <div className="mb-6 flex items-center justify-between gap-4 font-mono text-[11px]">
                 <span className="uppercase tracking-[0.12em] text-[var(--ok)]">DiffViewr result</span>
                 <span className="flex items-center gap-1.5 text-[var(--ok)]">
@@ -260,7 +261,7 @@ export default function Page() {
             </article>
           </div>
 
-          <div className="flex justify-center border-t border-[var(--border)] px-5 py-4">
+          <div className="flex justify-center px-5 pb-2 pt-2">
             <Link
               href="/tool?sample=1"
               className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-2 font-mono text-[12px] text-cyan-400 transition hover:text-cyan-300"

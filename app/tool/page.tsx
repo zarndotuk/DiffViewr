@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import { IconAdjustmentsHorizontal, IconArrowRight, IconArrowsSort, IconCheck } from "@tabler/icons-react";
+import { IconArrowsSort, IconCheck } from "@tabler/icons-react";
 import type { CompareResult } from "@/types/diff";
 import {
   DuplicateKeysModal,
@@ -578,51 +578,6 @@ const buttonPrimary =
         Skip to results
       </a>
 
-      {isProcessing ? (
-        <div
-          className="modal-overlay-in fixed inset-0 z-40 flex items-center justify-center bg-[color-mix(in_srgb,var(--bg)_82%,transparent)] px-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="compare-progress-title"
-          aria-describedby="compare-progress-description"
-        >
-          <div className="modal-card-in w-full max-w-[440px] rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5 shadow-[0_24px_70px_rgba(0,8,13,0.52)] sm:p-6">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cyan-400/25 bg-cyan-400/10 text-cyan-300">
-                <IconAdjustmentsHorizontal size={19} stroke={1.75} aria-hidden="true" />
-              </div>
-              <div>
-                <h2 id="compare-progress-title" className="font-sans text-[17px] font-medium text-[var(--text)]">
-                  Comparing configs
-                </h2>
-                <p id="compare-progress-description" className="mt-1 font-sans text-[13px] leading-relaxed text-[var(--muted)]">
-                  Aligning Template A with Target B and isolating meaningful changes.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 overflow-hidden rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_58%,transparent)] p-3">
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                <div className="space-y-2">
-                  <div className="h-2 w-3/4 rounded-sm bg-slate-700 motion-safe:animate-pulse" />
-                  <div className="h-2 w-full rounded-sm bg-slate-800 motion-safe:animate-pulse" />
-                  <div className="h-2 w-2/3 rounded-sm bg-slate-800 motion-safe:animate-pulse" />
-                </div>
-                <IconArrowRight size={16} stroke={2} className="text-cyan-400" aria-hidden="true" />
-                <div className="space-y-2">
-                  <div className="h-2 w-2/3 rounded-sm bg-cyan-400/25 motion-safe:animate-pulse" />
-                  <div className="h-2 w-full rounded-sm bg-slate-800 motion-safe:animate-pulse" />
-                  <div className="h-2 w-4/5 rounded-sm bg-emerald-400/20 motion-safe:animate-pulse" />
-                </div>
-              </div>
-            </div>
-
-            <p className="mt-4 font-mono text-[11px] text-[var(--muted)]" role="status" aria-live="polite">
-              Processing locally in your browser
-            </p>
-          </div>
-        </div>
-      ) : null}
 
       <div className={flags.adsEnabled ? "flex gap-6 items-start w-full" : "flex items-start w-full"}>
         <div className="flex-1 min-w-0">
@@ -806,8 +761,12 @@ const buttonPrimary =
         <DuplicateKeysModal groups={duplicateIssueGroups} onEditFile={editDuplicateFile} />
       ) : null}
 
-      {showCompareSummary && compare ? (
-        <CompareSummaryDialog summary={compare.summary} onClose={() => setShowCompareSummary(false)} />
+      {isProcessing || (showCompareSummary && compare) ? (
+        <CompareSummaryDialog
+          phase={isProcessing ? "processing" : "done"}
+          summary={compare?.summary ?? null}
+          onClose={() => setShowCompareSummary(false)}
+        />
       ) : null}
 
       {showStartAgainConfirm ? (
