@@ -76,7 +76,7 @@ const useCases = [
 ];
 
 const homepageDescription =
-  "Compare appsettings, YAML, and .env config files using a template-to-target model. Paste Template A, paste Target B, see only what actually changed. 100% in-browser.";
+  "DiffViewr is a config diff tool to compare config files online. Paste Template A and Target B, ignore key order, and review only real changes. 100% in-browser.";
 const softwareApplicationJsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
@@ -101,21 +101,21 @@ const softwareApplicationJsonLd = {
 
 export const metadata: Metadata = {
   title: {
-    absolute: "DiffViewr | Config File Diff Tool for Developers"
+    absolute: "DiffViewr | Config Diff Tool to Compare Config Files Online"
   },
   description: homepageDescription,
   alternates: {
     canonical: "/"
   },
   openGraph: {
-    title: "DiffViewr | Config File Diff Tool for Developers",
+    title: "DiffViewr | Config Diff Tool to Compare Config Files Online",
     description: homepageDescription,
     url: "/",
     type: "website"
   },
   twitter: {
     card: "summary_large_image",
-    title: "DiffViewr | Config File Diff Tool for Developers",
+    title: "DiffViewr | Config Diff Tool to Compare Config Files Online",
     description: homepageDescription
   }
 };

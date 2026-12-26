@@ -7,21 +7,21 @@ const canonical = "https://www.diffviewr.com/json-diff/";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "JSON Diff Tool | Compare JSON Config Files | DiffViewr"
+    absolute: "JSON Diff | Compare JSON Files | DiffViewr"
   },
   description: page.description,
   alternates: {
     canonical
   },
   openGraph: {
-    title: "JSON Diff Tool | DiffViewr",
+    title: "JSON Diff | DiffViewr",
     description: page.description,
     url: canonical,
     type: "website"
   },
   twitter: {
     card: "summary_large_image",
-    title: "JSON Diff Tool | DiffViewr",
+    title: "JSON Diff | DiffViewr",
     description: page.description
   }
 };

@@ -141,11 +141,11 @@ export const formatLandingPages: Record<FormatLandingKey, FormatLandingContent> 
     route: "/yaml-diff/",
     eyebrow: "YAML diff",
     formatLabel: "YAML",
-    title: "YAML Diff Tool",
+    title: "YAML Diff",
     description:
-      "Compare YAML configuration files in your browser, align Target B to Template A, and catch duplicate mapping keys before review.",
+      "YAML diff tool to compare YAML (.yml) files online. Format-aware compare, duplicate mapping key checks, and key-order alignment. 100% in-browser.",
     intro: [
-      "YAML config drift is hard to review when service blocks move around or deployment values are nested several levels deep.",
+      "YAML diff gets hard to review when service blocks move around or values nest several levels deep. DiffViewr lets you compare YAML (.yml) files with key-order alignment, so only real changes show.",
       "DiffViewr parses YAML as configuration, aligns Target B to the structure of Template A, and highlights the real changes without treating duplicate keys as acceptable parser behavior."
     ],
     sampleCtaLabel: "Try Example",
@@ -190,6 +190,11 @@ export const formatLandingPages: Record<FormatLandingKey, FormatLandingContent> 
         question: "Can I compare Kubernetes or Docker Compose YAML?",
         answer:
           "Yes for single YAML documents that parse as mappings or lists. Multi-document streams are not the intended input for this comparer."
+      },
+      {
+        question: "Is this a YML diff tool?",
+        answer:
+          "Yes. DiffViewr is a YML diff tool that compares YAML (.yml) files with format-aware parsing and key-order alignment."
       }
     ]
   },
@@ -198,11 +203,11 @@ export const formatLandingPages: Record<FormatLandingKey, FormatLandingContent> 
     route: "/json-diff/",
     eyebrow: "JSON diff",
     formatLabel: "JSON",
-    title: "JSON Diff Tool",
+    title: "JSON Diff",
     description:
-      "Compare JSON configuration files with key-order alignment, nested object awareness, and strict duplicate-key validation.",
+      "JSON diff tool to compare JSON files online. Strict validation, key-order alignment, and duplicate-key checks so you review real changes only. 100% in-browser.",
     intro: [
-      "JSON diffs get noisy when package-style or application settings files reorder nested objects before a release.",
+      "JSON diff gets noisy when config files reorder nested keys before a release. DiffViewr lets you compare JSON files and ignore key order, so only real changes show.",
       "DiffViewr uses Template A as the source of truth, aligns Target B to that structure, and keeps strict JSON validation in front of the comparison."
     ],
     sampleCtaLabel: "Try Example",
@@ -255,11 +260,11 @@ export const formatLandingPages: Record<FormatLandingKey, FormatLandingContent> 
     route: "/env-diff/",
     eyebrow: ".env diff",
     formatLabel: ".ENV",
-    title: ".env Diff Tool",
+    title: "Env Diff",
     description:
-      "Compare dotenv files as flat key-value config, review staging versus production changes, and catch duplicate environment variables.",
+      "Env diff tool to compare .env files online. Flat key-value compare, duplicate variable checks, staging vs production review. 100% in-browser.",
     intro: [
-      ".env files look simple until a production override hides in a long list of variables.",
+      ".env files look simple until a production override hides in a long list of variables. DiffViewr is an env diff tool to compare .env files as flat key-value config, refusing duplicate variable names instead of last-write-wins.",
       "DiffViewr treats dotenv files as a flat global map, compares staging against production, and refuses duplicate variable names instead of accepting last-write-wins behavior."
     ],
     sampleCtaLabel: "Try Example",
@@ -304,6 +309,11 @@ export const formatLandingPages: Record<FormatLandingKey, FormatLandingContent> 
         question: "Does .env support nested paths in duplicate reports?",
         answer:
           "No. Dotenv files are flat, so duplicate reports show the variable name and line details without a JSON or YAML path."
+      },
+      {
+        question: "Does DiffViewr support env file comparison for staging vs production?",
+        answer:
+          "Yes. DiffViewr supports env file comparison for staging versus production, treating dotenv files as a flat global map."
       }
     ]
   }
