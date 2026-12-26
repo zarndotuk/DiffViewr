@@ -33,17 +33,17 @@ export function HeroSection() {
         <div className="flex min-w-0 max-w-[500px] flex-col gap-4 sm:gap-5">
           <div className="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1.5 font-mono text-[10px] leading-4 text-cyan-400 min-[390px]:text-[11px] sm:text-[12px]">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400 motion-safe:animate-pulse" aria-hidden="true" />
-            <span className="truncate">Built for config reviews, not generic JSON diff</span>
+            <span className="truncate">Config diff tool to compare config files online</span>
           </div>
 
           <h1 className="font-sans text-[clamp(2.1rem,10.5vw,3.6rem)] font-normal leading-[1.02] tracking-tight text-[var(--text)] lg:leading-none">
-            Review config changes,
+            Config diff tool,
             <br />
-            <em className="not-italic text-cyan-400">without the noise.</em>
+            <em className="not-italic text-cyan-400">without reorder noise.</em>
           </h1>
 
           <p className="max-w-[440px] font-sans text-[15px] font-normal leading-relaxed tracking-normal text-[var(--muted)] sm:text-[17px]">
-            Paste your template as A, your environment config as B. See only what actually changed.
+            DiffViewr is a config diff tool to compare config files online. Paste your template as A, your environment config as B, ignore key order, and see only what actually changed.
           </p>
 
           <div className="flex flex-col items-stretch gap-3 min-[390px]:flex-row min-[390px]:items-center">
